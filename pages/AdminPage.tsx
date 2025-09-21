@@ -1,153 +1,188 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useProducts } from '../hooks/useProducts';
-import { Product } from '../types';
-
-// Component to edit the hero image
-const HeroImageEditor: React.FC = () => {
-  const { state, dispatch } = useProducts();
-  const [newImageUrl, setNewImageUrl] = useState<string>(state.heroImageUrl);
-  const [isSaved, setIsSaved] = useState(false);
-
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-       const file = e.target.files[0];
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        if (event.target?.result) {
-          setNewImageUrl(event.target.result as string);
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleSave = () => {
-    dispatch({ type: 'UPDATE_HERO_IMAGE', payload: newImageUrl });
-    setIsSaved(true);
-    setTimeout(() => setIsSaved(false), 2000);
-  };
-
-  return (
-     <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200 mb-12">
-        <h2 className="text-2xl font-bold text-[#0C3B2E] mb-4">Homepage Banner Image</h2>
-        <img src={newImageUrl} alt="Homepage Banner Preview" className="w-full h-48 object-cover rounded-md mb-4" />
-        <div className="space-y-4">
-             <div>
-                <label className="block text-sm font-medium text-gray-700">Change Image</label>
-                <input type="file" accept="image/*" onChange={handleImageChange} className="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-yellow-50 file:text-[#D4AF37] hover:file:bg-yellow-100" />
-            </div>
-            <button onClick={handleSave} className="w-full bg-[#D4AF37] text-white py-2 px-4 rounded-md font-semibold hover:bg-yellow-600 transition-colors">
-                Save Banner Image
-            </button>
-            {isSaved && <p className="text-center text-green-600 font-semibold mt-2">Banner saved!</p>}
-        </div>
-    </div>
-  )
-}
-
-// A single editable product card component
-const AdminProductEditor: React.FC<{ product: Product }> = ({ product }) => {
-  const { dispatch } = useProducts();
-  const [editedProduct, setEditedProduct] = useState<Product>(product);
-  const [isSaved, setIsSaved] = useState(false);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setEditedProduct(prev => ({
-      ...prev,
-      [name]: name === 'price' ? parseFloat(value) || 0 : value,
-    }));
-  };
-
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        if (event.target?.result) {
-          setEditedProduct(prev => ({ ...prev, imageUrl: event.target!.result as string }));
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleSave = () => {
-    dispatch({ type: 'UPDATE_PRODUCT', payload: editedProduct });
-    setIsSaved(true);
-    setTimeout(() => setIsSaved(false), 2000); // Hide message after 2 seconds
-  };
-
-  return (
-    <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200">
-      <img src={editedProduct.imageUrl} alt={editedProduct.name} className="w-full h-48 object-cover rounded-md mb-4" />
-      <div className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Image</label>
-          <input type="file" accept="image/*" onChange={handleImageChange} className="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-yellow-50 file:text-[#D4AF37] hover:file:bg-yellow-100" />
-        </div>
-        <div>
-          <label htmlFor={`name-${product.id}`} className="block text-sm font-medium text-gray-500">Product Name</label>
-          <input type="text" id={`name-${product.id}`} value={editedProduct.name} disabled className="mt-1 block w-full bg-gray-100 border-gray-300 rounded-md shadow-sm" />
-        </div>
-        <div>
-          <label htmlFor={`price-${product.id}`} className="block text-sm font-medium text-gray-700">Price (NGN)</label>
-          <input type="number" id={`price-${product.id}`} name="price" value={editedProduct.price} onChange={handleInputChange} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-[#D4AF37] focus:border-[#D4AF37]" />
-        </div>
-        <div>
-          <label htmlFor={`description-${product.id}`} className="block text-sm font-medium text-gray-700">Description</label>
-          <textarea id={`description-${product.id}`} name="description" value={editedProduct.description} onChange={handleInputChange} rows={4} className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-[#D4AF37] focus:border-[#D4AF37]"></textarea>
-        </div>
-        <button onClick={handleSave} className="w-full bg-[#0C3B2E] text-white py-2 px-4 rounded-md font-semibold hover:bg-opacity-90 transition-colors">
-          Save Changes
-        </button>
-        {isSaved && <p className="text-center text-green-600 font-semibold mt-2">Product saved!</p>}
-      </div>
-    </div>
-  );
-};
-
+import { Product, CategoryPreviewData, Category } from '../types';
 
 const AdminPage: React.FC = () => {
-  const { state, dispatch } = useProducts();
-  const { products, error } = state;
+  const { state, setState, saveState, resetState } = useProducts();
+  const [heroImage, setHeroImage] = useState(state.heroImageUrl);
+  const [products, setProducts] = useState<Product[]>(state.products);
+  const [categoryPreviews, setCategoryPreviews] = useState<CategoryPreviewData[]>(state.categoryPreviews);
+  const [isSaved, setIsSaved] = useState(false);
+
+  useEffect(() => {
+    setHeroImage(state.heroImageUrl);
+    setProducts(state.products);
+    setCategoryPreviews(state.categoryPreviews);
+  }, [state]);
+
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = error => reject(error);
+    });
+  };
+
+  const handleHeroImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+        try {
+            const base64 = await fileToBase64(e.target.files[0]);
+            setHeroImage(base64);
+        } catch (error) {
+            console.error("Error converting file to base64", error);
+        }
+    }
+  };
+  
+  const handleCategoryPreviewChange = async (name: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+        try {
+            const base64 = await fileToBase64(e.target.files[0]);
+            setCategoryPreviews(categoryPreviews.map(cp => cp.name === name ? { ...cp, imageUrl: base64 } : cp));
+        } catch (error) {
+            console.error("Error converting file to base64", error);
+        }
+    }
+  }
+
+  const handleProductImageChange = async (id: string, e: React.ChangeEvent<HTMLInputElement>) => {
+     if (e.target.files && e.target.files[0]) {
+        try {
+            const base64 = await fileToBase64(e.target.files[0]);
+            setProducts(products.map(p => p.id === id ? { ...p, imageUrl: base64 } : p));
+        } catch (error) {
+            console.error("Error converting file to base64", error);
+        }
+    }
+  }
+
+  const handleProductChange = (id: string, field: keyof Product, value: any) => {
+    setProducts(products.map(p => p.id === id ? { ...p, [field]: value } : p));
+  };
+
+  const handleSave = () => {
+    setState({
+      heroImageUrl: heroImage,
+      products: products,
+      categoryPreviews: categoryPreviews
+    });
+    saveState();
+    setIsSaved(true);
+    setTimeout(() => setIsSaved(false), 3000);
+  };
+
+  const handleReset = () => {
+    if (window.confirm('Are you sure you want to reset all content to defaults? This cannot be undone.')) {
+      resetState();
+    }
+  };
+  
+  const fileInputStyles = "w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#0C3B2E] file:text-white hover:file:bg-opacity-80 transition-colors cursor-pointer";
 
   return (
-    <div className="bg-gray-50 min-h-screen">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <header className="text-center mb-12">
-          <h1 className="text-4xl font-extrabold text-[#0C3B2E] tracking-tight">Admin Dashboard</h1>
-          <p className="mt-4 max-w-3xl mx-auto text-lg text-gray-600">
-            Edit the homepage banner and product details here. All changes are saved automatically to your browser's local storage.
-          </p>
-        </header>
-
-        {error && (
-            <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded-md mb-8" role="alert">
-                <div className="flex justify-between items-center">
-                    <div>
-                        <p className="font-bold">Save Failed</p>
-                        <p>{error}</p>
-                    </div>
-                    <button 
-                        onClick={() => dispatch({ type: 'SET_ERROR', payload: null })}
-                        className="text-red-500 hover:text-red-700 font-bold text-2xl px-2"
-                        aria-label="Dismiss"
-                    >
-                        &times;
-                    </button>
-                </div>
+    <div className="bg-gray-100 min-h-screen">
+      {/* Sticky Action Bar */}
+      <div className="sticky top-[80px] bg-white/80 backdrop-blur-md shadow-lg z-40 py-4">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            <h1 className="text-2xl font-bold text-[#0C3B2E]">Admin Control Panel</h1>
+            <div className="flex items-center gap-4">
+                {isSaved && <span className="text-green-600 font-semibold">Changes saved!</span>}
+                <button onClick={handleSave} className="bg-[#D4AF37] text-white py-2 px-6 rounded-md font-semibold hover:bg-yellow-600 transition-colors">
+                    Save All Changes
+                </button>
+                <button onClick={handleReset} className="bg-red-600 text-white py-2 px-4 rounded-md font-semibold hover:bg-red-700 transition-colors">
+                    Reset to Defaults
+                </button>
             </div>
-        )}
-        
-        <HeroImageEditor />
+        </div>
+      </div>
+      
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="space-y-12">
+          {/* Hero Image Section */}
+          <section className="bg-white p-6 rounded-lg shadow-md">
+            <h2 className="text-xl font-semibold mb-4 text-[#0C3B2E]">Hero Image</h2>
+            <div className="flex items-end gap-4">
+              <img src={heroImage} alt="Hero preview" className="w-48 h-24 object-cover rounded-md border" />
+              <div className="flex-grow">
+                <label className="block text-sm font-medium text-gray-700">Upload Image</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleHeroImageChange}
+                  className={`mt-1 block ${fileInputStyles}`}
+                />
+              </div>
+            </div>
+          </section>
 
-        <h2 className="text-3xl font-bold text-center text-[#0C3B2E] mb-12 mt-16">Product Management</h2>
-        <main className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {products.map(product => (
-            <AdminProductEditor key={product.id} product={product} />
-          ))}
-        </main>
+          {/* Our Products Section */}
+          <section className="bg-white p-6 rounded-lg shadow-md">
+            <h2 className="text-xl font-semibold mb-4 text-[#0C3B2E]">"Our Products" Section Images</h2>
+             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {categoryPreviews.map((preview) => (
+                    <div key={preview.name} className="space-y-2">
+                         <label className="block text-sm font-medium text-gray-700">{preview.name}</label>
+                         <img src={preview.imageUrl} alt={`${preview.name} preview`} className="w-full h-32 object-cover rounded-md border" />
+                         <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => handleCategoryPreviewChange(preview.name, e)}
+                            className={fileInputStyles}
+                         />
+                    </div>
+                ))}
+            </div>
+          </section>
+
+          {/* All Products Section */}
+          <section className="bg-white p-6 rounded-lg shadow-md">
+            <h2 className="text-xl font-semibold mb-4 text-[#0C3B2E]">All Products</h2>
+            <div className="space-y-6">
+              {products.map(product => (
+                <div key={product.id} className="grid grid-cols-1 md:grid-cols-6 gap-4 border-t pt-4">
+                  <img src={product.imageUrl} alt={product.name} className="md:col-span-1 w-full h-24 object-cover rounded-md" />
+                  <div className="md:col-span-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600">Name</label>
+                      <input type="text" value={product.name} onChange={(e) => handleProductChange(product.id, 'name', e.target.value)} className="w-full border-gray-300 rounded-md shadow-sm text-sm p-2" />
+                    </div>
+                     <div>
+                      <label className="block text-xs font-medium text-gray-600">Price (NGN)</label>
+                      <input type="number" value={product.price} onChange={(e) => handleProductChange(product.id, 'price', Number(e.target.value))} className="w-full border-gray-300 rounded-md shadow-sm text-sm p-2" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600">Stock</label>
+                      <input type="number" value={product.stock} onChange={(e) => handleProductChange(product.id, 'stock', Number(e.target.value))} className="w-full border-gray-300 rounded-md shadow-sm text-sm p-2" />
+                    </div>
+                    <div className="sm:col-span-2 md:col-span-1">
+                      <label className="block text-xs font-medium text-gray-600">Category</label>
+                      <select value={product.category} onChange={(e) => handleProductChange(product.id, 'category', e.target.value as Category)} className="w-full border-gray-300 rounded-md shadow-sm text-sm p-2">
+                        {Object.values(Category).map(cat => (
+                            <option key={cat} value={cat}>{cat}</option>
+                        ))}
+                      </select>
+                    </div>
+                     <div className="sm:col-span-2 md:col-span-4">
+                      <label className="block text-xs font-medium text-gray-600">Image</label>
+                      <input 
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => handleProductImageChange(product.id, e)}
+                        className={fileInputStyles}
+                      />
+                    </div>
+                    <div className="sm:col-span-2 md:col-span-4">
+                      <label className="block text-xs font-medium text-gray-600">Description</label>
+                      <textarea value={product.description} onChange={(e) => handleProductChange(product.id, 'description', e.target.value)} className="w-full border-gray-300 rounded-md shadow-sm text-sm p-2" rows={2}></textarea>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );

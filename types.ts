@@ -17,6 +17,11 @@ export interface Product {
   stock: number;
 }
 
+export interface CategoryPreviewData {
+  name: Category;
+  imageUrl: string;
+}
+
 export interface CartItem extends Product {
   quantity: number;
 }

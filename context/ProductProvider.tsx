@@ -1,104 +1,85 @@
-import React, { createContext, useReducer, ReactNode, useEffect } from 'react';
-import { Product } from '../types';
-import { PRODUCTS as INITIAL_PRODUCTS, IMG_HERO } from '../constants';
+import React, { createContext, useReducer, ReactNode, useEffect, useCallback } from 'react';
+import { Product, CategoryPreviewData } from '../types';
+import { 
+  PRODUCTS as INITIAL_PRODUCTS, 
+  IMG_HERO as INITIAL_HERO_IMG,
+  CATEGORY_PREVIEWS as INITIAL_CATEGORY_PREVIEWS 
+} from '../constants';
+
+const LOCAL_STORAGE_KEY = 'eskadaProductState';
 
 interface ProductState {
   products: Product[];
   heroImageUrl: string;
-  error: string | null;
+  categoryPreviews: CategoryPreviewData[];
 }
 
 type ProductAction =
-  | { type: 'UPDATE_PRODUCT'; payload: Product }
-  | { type: 'SET_PRODUCTS'; payload: Product[] }
-  | { type: 'UPDATE_HERO_IMAGE'; payload: string }
-  | { type: 'SET_ERROR'; payload: string | null };
-
-
-const initialState: ProductState = {
-  products: INITIAL_PRODUCTS,
-  heroImageUrl: IMG_HERO,
-  error: null,
-};
+  | { type: 'SET_STATE'; payload: ProductState }
+  | { type: 'RESET_STATE' };
 
 const productReducer = (state: ProductState, action: ProductAction): ProductState => {
   switch (action.type) {
-    case 'UPDATE_PRODUCT': {
-      return {
-        ...state,
-        products: state.products.map(p =>
-          p.id === action.payload.id ? action.payload : p
-        ),
-      };
-    }
-    case 'UPDATE_HERO_IMAGE': {
-        return {
-            ...state,
-            heroImageUrl: action.payload,
-        };
-    }
-    case 'SET_PRODUCTS':
-      return { ...state, products: action.payload };
-    case 'SET_ERROR':
-        return {
-            ...state,
-            error: action.payload,
-        };
+    case 'SET_STATE':
+      return action.payload;
+    case 'RESET_STATE':
+      return getInitialState();
     default:
       return state;
   }
 };
 
-interface ProductContextProps {
-  state: ProductState;
-  dispatch: React.Dispatch<ProductAction>;
-}
-
-export const ProductContext = createContext<ProductContextProps>({
-  state: initialState,
-  dispatch: () => null,
+const getInitialState = (): ProductState => ({
+  products: INITIAL_PRODUCTS,
+  heroImageUrl: INITIAL_HERO_IMG,
+  categoryPreviews: INITIAL_CATEGORY_PREVIEWS,
 });
 
+const loadState = (): ProductState => {
+  try {
+    const serializedState = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (serializedState === null) {
+      return getInitialState();
+    }
+    return JSON.parse(serializedState);
+  } catch (err) {
+    console.error("Could not load state from localStorage", err);
+    return getInitialState();
+  }
+};
+
+interface ProductContextProps {
+  state: ProductState;
+  setState: (newState: ProductState) => void;
+  saveState: () => void;
+  resetState: () => void;
+}
+
+export const ProductContext = createContext<ProductContextProps | undefined>(undefined);
+
 export const ProductProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [state, dispatch] = useReducer(productReducer, initialState, (initial) => {
-    try {
-      const localProducts = localStorage.getItem('eskadaProducts');
-      const localHeroImage = localStorage.getItem('eskadaHeroImage');
-      return {
-          products: localProducts ? JSON.parse(localProducts) : initial.products,
-          heroImageUrl: localHeroImage || initial.heroImageUrl,
-          error: null,
-      };
-    } catch (error) {
-      console.error("Failed to parse data from localStorage", error);
-      return initial;
-    }
-  });
+  const [state, dispatch] = useReducer(productReducer, loadState());
 
-  useEffect(() => {
+  const setState = (newState: ProductState) => {
+    dispatch({ type: 'SET_STATE', payload: newState });
+  };
+  
+  const saveState = useCallback(() => {
     try {
-      localStorage.setItem('eskadaProducts', JSON.stringify(state.products));
-      localStorage.setItem('eskadaHeroImage', state.heroImageUrl);
-      // If a save is successful, clear any existing error.
-      if (state.error) {
-        dispatch({ type: 'SET_ERROR', payload: null });
-      }
-    } catch (error) {
-        let errorMessage = 'An unexpected error occurred. Could not save changes.';
-        if (error instanceof DOMException && (error.name === 'QuotaExceededError' || error.code === 22)) {
-             errorMessage = 'Could not save. Browser storage is full. Please use smaller images or clear other site data.';
-        }
-        console.error("Failed to save data to localStorage:", error);
-        // Only dispatch if the error message is different, to avoid render loops.
-        if (state.error !== errorMessage) {
-            dispatch({ type: 'SET_ERROR', payload: errorMessage });
-        }
+      const serializedState = JSON.stringify(state);
+      localStorage.setItem(LOCAL_STORAGE_KEY, serializedState);
+    } catch (err) {
+      console.error("Could not save state to localStorage", err);
     }
-  }, [state.products, state.heroImageUrl]);
+  }, [state]);
 
+  const resetState = () => {
+    localStorage.removeItem(LOCAL_STORAGE_KEY);
+    dispatch({ type: 'RESET_STATE' });
+  };
 
   return (
-    <ProductContext.Provider value={{ state, dispatch }}>
+    <ProductContext.Provider value={{ state, setState, saveState, resetState }}>
       {children}
     </ProductContext.Provider>
   );

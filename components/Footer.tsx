@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Link } from 'react-router-dom';
 
@@ -18,6 +17,7 @@ const Footer: React.FC = () => {
               <li><Link to="/products" className="hover:text-[#D4AF37] transition-colors">Products</Link></li>
               <li><Link to="/blog" className="hover:text-[#D4AF37] transition-colors">Blog</Link></li>
               <li><Link to="/contact" className="hover:text-[#D4AF37] transition-colors">Contact</Link></li>
+              <li><Link to="/admin" className="hover:text-[#D4AF37] transition-colors">Admin Portal</Link></li>
             </ul>
           </div>
           <div>
@@ -46,7 +46,7 @@ const Footer: React.FC = () => {
             </div>
           </div>
         </div>
-        <div className="mt-8 border-t border-gray-700 pt-6 text-center text-gray-400">
+        <div className="mt-8 border-t border-gray-700 pt-6 text-center text-gray-400 text-sm">
           <p>&copy; {new Date().getFullYear()} Eskada Inc. All Rights Reserved.</p>
         </div>
       </div>
