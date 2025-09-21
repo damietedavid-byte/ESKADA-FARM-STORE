@@ -23,6 +23,7 @@ const Header: React.FC = () => {
     { path: '/about', name: 'About Us' },
     { path: '/blog', name: 'Blog' },
     { path: '/contact', name: 'Contact' },
+    { path: '/admin', name: 'Admin' },
   ];
   
   const linkClasses = "text-gray-700 hover:text-[#0C3B2E] transition-colors duration-300";

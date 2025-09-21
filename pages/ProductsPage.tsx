@@ -1,7 +1,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
-import { PRODUCTS } from '../constants';
+import { useProducts } from '../hooks/useProducts';
 import { Category } from '../types';
 import ProductCard from '../components/ProductCard';
 
@@ -10,6 +10,8 @@ function useQuery() {
 }
 
 const ProductsPage: React.FC = () => {
+  const { state } = useProducts();
+  const { products } = state;
   const query = useQuery();
   const initialCategory = query.get('category') || 'All';
   const [activeCategory, setActiveCategory] = useState<string>(initialCategory);
@@ -18,10 +20,10 @@ const ProductsPage: React.FC = () => {
 
   const filteredProducts = useMemo(() => {
     if (activeCategory === 'All') {
-      return PRODUCTS;
+      return products;
     }
-    return PRODUCTS.filter(product => product.category === activeCategory);
-  }, [activeCategory]);
+    return products.filter(product => product.category === activeCategory);
+  }, [activeCategory, products]);
 
   return (
     <div className="bg-gray-50 min-h-screen">

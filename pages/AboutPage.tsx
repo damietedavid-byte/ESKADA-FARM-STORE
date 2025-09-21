@@ -5,7 +5,7 @@ const AboutPage: React.FC = () => {
     <div className="bg-white">
       <header
         className="bg-cover bg-center h-64"
-        style={{ backgroundImage: "url('/eskada-market-stall.jpg')" }}
+        style={{ backgroundImage: "url('https://storage.googleapis.com/aai-web-samples/next-shared/eskada/1.jpeg')" }}
       >
         <div className="bg-black bg-opacity-50 h-full flex items-center justify-center">
           <h1 className="text-4xl md:text-5xl font-extrabold text-white">About Eskada</h1>

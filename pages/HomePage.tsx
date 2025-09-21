@@ -1,16 +1,18 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { PRODUCTS } from '../constants';
+import { useProducts } from '../hooks/useProducts';
 import ProductCard from '../components/ProductCard';
 import CategoryPreview from '../components/CategoryPreview';
 
 const HomePage: React.FC = () => {
-  const featuredProducts = PRODUCTS.slice(0, 4);
+  const { state } = useProducts();
+  const { products, heroImageUrl } = state;
+  const featuredProducts = products.slice(0, 4);
 
   return (
     <div className="bg-[#F5F0E6]">
       {/* Hero Section */}
-      <section className="relative h-[60vh] md:h-[80vh] bg-cover bg-center text-white" style={{ backgroundImage: `url('/eskada-market-stall.jpg')` }}>
+      <section className="relative h-[60vh] md:h-[80vh] bg-cover bg-center text-white" style={{ backgroundImage: `url('${heroImageUrl}')` }}>
         <div className="absolute inset-0 bg-black bg-opacity-50"></div>
         <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 h-full flex flex-col justify-center items-center text-center">
           <h1 className="text-4xl md:text-6xl font-extrabold leading-tight mb-4 tracking-wide">

@@ -1,15 +1,18 @@
 
 import React from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { PRODUCTS } from '../constants';
+import { useProducts } from '../hooks/useProducts';
 import { useCart } from '../hooks/useCart';
 
 const ProductDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
-  const product = PRODUCTS.find(p => p.id === id);
+  const { state } = useProducts();
+  const { products } = state;
+  
+  const product = products.find(p => p.id === id);
   const { dispatch } = useCart();
   
-  const relatedProducts = PRODUCTS.filter(p => p.category === product?.category && p.id !== product?.id).slice(0,3);
+  const relatedProducts = products.filter(p => p.category === product?.category && p.id !== product?.id).slice(0,3);
 
   if (!product) {
     return (
@@ -21,7 +24,9 @@ const ProductDetailPage: React.FC = () => {
   }
   
   const handleAddToCart = () => {
-    dispatch({ type: 'ADD_ITEM', payload: product });
+    // We need to pass a clean product object without the 'quantity' property if it exists
+    const { quantity, ...productToAdd } = product as any;
+    dispatch({ type: 'ADD_ITEM', payload: productToAdd });
   };
 
   const formatPrice = (price: number) => {

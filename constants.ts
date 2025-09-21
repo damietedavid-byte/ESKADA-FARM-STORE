@@ -1,9 +1,10 @@
 import { Product, BlogPost, Category } from './types';
 
-const IMG_HERO = '/eskada-market-stall.jpg';
-const IMG_CATFISH = '/eskada-catfish-basket.jpg';
-const IMG_PALM_OIL = '/eskada-palm-oil-pots.jpg';
-const IMG_PALM_KERNELS = '/eskada-palm-kernels-basket.jpg';
+// FIX: Export IMG_HERO to be used as the initial hero image in the ProductProvider.
+export const IMG_HERO = 'https://storage.googleapis.com/aai-web-samples/next-shared/eskada/1.jpeg'; // All products
+const IMG_CATFISH = 'https://storage.googleapis.com/aai-web-samples/next-shared/eskada/2.jpeg'; // Catfish
+const IMG_PALM_OIL = 'https://storage.googleapis.com/aai-web-samples/next-shared/eskada/3.jpeg'; // Palm oil
+const IMG_PALM_KERNELS = 'https://storage.googleapis.com/aai-web-samples/next-shared/eskada/4.jpeg'; // Palm kernels
 
 
 export const PRODUCTS: Product[] = [

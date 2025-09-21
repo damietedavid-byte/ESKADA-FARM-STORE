@@ -9,10 +9,10 @@ interface CategoryItem {
 }
 
 const categories: CategoryItem[] = [
-  { name: Category.FISH, imageUrl: '/eskada-catfish-basket.jpg', link: '/products?category=Fish+Farm' },
-  { name: Category.PALM, imageUrl: '/eskada-palm-oil-pots.jpg', link: '/products?category=Palm+Products' },
-  { name: Category.FRUITS, imageUrl: '/eskada-market-stall.jpg', link: '/products?category=Fruits' },
-  { name: Category.VEGETABLES, imageUrl: '/eskada-market-stall.jpg', link: '/products?category=Vegetables' },
+  { name: Category.FISH, imageUrl: 'https://storage.googleapis.com/aai-web-samples/next-shared/eskada/2.jpeg', link: '/products?category=Fish+Farm' },
+  { name: Category.PALM, imageUrl: 'https://storage.googleapis.com/aai-web-samples/next-shared/eskada/3.jpeg', link: '/products?category=Palm+Products' },
+  { name: Category.FRUITS, imageUrl: 'https://storage.googleapis.com/aai-web-samples/next-shared/eskada/1.jpeg', link: '/products?category=Fruits' },
+  { name: Category.VEGETABLES, imageUrl: 'https://storage.googleapis.com/aai-web-samples/next-shared/eskada/1.jpeg', link: '/products?category=Vegetables' },
 ];
 
 const CategoryPreview: React.FC = () => {
